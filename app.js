@@ -48,10 +48,24 @@
 
   // procsesing logic for Risk
   function evaluateRisk(ph, ec, temperature, humidity) {
-    if (ph > 7.5 || ec > 4.5 || temperature > 95 || humidity > 90) {
+    if (
+      (ph < 5.0 || ph > 7.5) &&
+      (temperature < 55 || temperature > 95) &&
+      (ec < 0.2 || ec > 4.5) &&
+      (humidity < 30 || humidity > 90)
+    ) {
       return { level: "critical", label: "Critical" };
     }
-    if (ph <= 6.5 || ec <= 2.0 || temperature <= 71.6 || humidity <= 70) {
+    if (
+      ph >= 5.5 &&
+      ph <= 6.5 &&
+      temperature >= 64.4 &&
+      temperature <= 71.6 &&
+      ec >= 1.0 &&
+      ec <= 2.0 &&
+      humidity >= 50 &&
+      humidity <= 70
+    ) {
       return { level: "optimal", label: "Optimal" };
     }
     return { level: "warning", label: "Warning" };
@@ -61,21 +75,23 @@
   function validateInput(data) {
     const errors = [];
 
-    if (isNaN(data.ph) || data.ph < 5.0 || data.ph > 7.5) {
-      errors.push("pH must be a number and between 5.0 to 7.5");
+    if (isNaN(data.ph) || data.ph < 0.0 || data.ph > 14.0) {
+      errors.push("pH must be a number and between 0 to 14");
     }
-    if (isNaN(data.ec) || data.ec < 0.2 || data.ec > 4.5) {
-      errors.push("EC must be a number and between 0.2 to 4.5 mS/cm");
+    if (isNaN(data.ec) || data.ec < 0.0 || data.ec > 4.5) {
+      errors.push("EC must be a number and between 0 to 4.5 mS/cm");
     }
-    if (isNaN(data.humidity) || data.humidity < 30 || data.humidity > 90) {
-      errors.push("Humidity be a number and between 30 to 90 %");
+    if (isNaN(data.humidity) || data.humidity < 0 || data.humidity > 100) {
+      errors.push("Humidity be a number and between 0 to 100 %");
     }
     if (
       isNaN(data.temperature) ||
-      data.temperature < 55 ||
-      data.temperature > 95
+      data.temperature < -30 ||
+      data.temperature > 120
     ) {
-      errors.push("Temperature must be a number and between 55 to 95 degree F");
+      errors.push(
+        "Temperature must be a number and between -30 to 120 degree F",
+      );
     }
 
     return errors;
@@ -110,8 +126,8 @@
     telemetryReadingsData.risk = evaluateRisk(
       telemetryReadingsData.ph,
       telemetryReadingsData.ec,
-      telemetryReadingsData.humidity,
       telemetryReadingsData.temperature,
+      telemetryReadingsData.humidity,
     );
 
     // add this to our records array to keep track of all the user's reading data
@@ -122,6 +138,7 @@
 
     // reset the user form after data is being stored
     readingForm.reset();
+    render();
 
     // bring the input focus to the first input field
     inputPh.focus();
@@ -204,9 +221,5 @@
   function hideError() {
     errorBanner.textContent = "";
     errorBanner.classList.add("hidden");
-  }
-
-  function escapeHtml(str) {
-    return str.replace("/</g", "&lt;").replace("/>/g", "&gt;");
   }
 })();
