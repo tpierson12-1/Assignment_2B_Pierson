@@ -280,11 +280,11 @@ body {
   color: #fff;
 }
 .risk-badge.optimal {
-  background: var(--warning);
+  background: var(--optimal);
   color: #000;
 }
 .risk-badge.warning {
-  background: var(--success);
+  background: var(--warning);
   color: #fff;
 }
 
